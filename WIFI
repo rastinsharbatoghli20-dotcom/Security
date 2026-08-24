@@ -1,0 +1,61 @@
+import subprocess
+import platform
+
+# =========================
+#        WIFI SCANNER
+# =========================
+
+banner = r"""
+██╗    ██╗██╗███████╗██╗
+██║    ██║██║██╔════╝██║
+██║ █╗ ██║██║█████╗  ██║
+██║███╗██║██║██╔══╝  ██║
+╚███╔███╔╝██║██║     ██║
+ ╚══╝╚══╝ ╚═╝╚═╝     ╚═╝
+       WIFI SECURITY
+"""
+
+print(banner)
+print("=" * 45)
+print("      WiFi Security Scanner")
+print("=" * 45)
+
+system = platform.system()
+
+if system == "Windows":
+    command = ["netsh", "wlan", "show", "networks", "mode=bssid"]
+
+    result = subprocess.run(
+        command,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="ignore"
+    )
+
+    output = result.stdout
+
+    # شمارش تقریبی شبکه‌های پیدا شده
+    networks = [
+        line for line in output.splitlines()
+        if "SSID " in line and "BSSID" not in line
+    ]
+
+    print("\n📡 WiFi Networks Found:", len(networks))
+    print("-" * 45)
+
+    print(output)
+
+elif system == "Linux":
+    result = subprocess.run(
+        ["nmcli", "-f", "SSID,SIGNAL,SECURITY", "dev", "wifi"],
+        capture_output=True,
+        text=True
+    )
+
+    print(result.stdout)
+
+else:
+    print("❌ این برنامه فعلاً برای Windows و Linux آماده شده.")
+
+print("\n🔐 Scan finished.")
